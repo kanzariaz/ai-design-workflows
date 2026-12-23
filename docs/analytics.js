@@ -41,11 +41,43 @@ function visitChannel() {
   return channel;
 }
 
+// Kanza's own clicks stay out of the numbers. Open once per browser:
+//   aidesignworkflows.com/?count-me=no   stop counting this browser
+//   aidesignworkflows.com/?count-me=yes  count it again
+// Then the tag leaves the address bar, so a copied link can't opt others out.
+function applyCountMe() {
+  const params = new URLSearchParams(location.search);
+  const choice = params.get('count-me');
+  if (choice !== 'no' && choice !== 'yes') return;
+
+  params.delete('count-me');
+  const query = params.toString();
+  history.replaceState(null, '', location.pathname + (query ? `?${query}` : '') + location.hash);
+
+  try {
+    if (choice === 'no') localStorage.setItem('td-off', '1');
+    else localStorage.removeItem('td-off');
+  } catch {
+    window.showToast?.('Not saved', 'This browser is blocking storage, so the setting won’t stick.');
+    return;
+  }
+  if (choice === 'no') window.showToast?.('Not counting you', 'Visits and clicks in this browser stay out of your stats.');
+  else window.showToast?.('Counting you again', 'Visits and clicks in this browser are back in your stats.');
+}
+
+function isOptedOut() {
+  try { return localStorage.getItem('td-off') === '1'; } catch { return false; }
+}
+
+applyCountMe();
+
+// Only the live site counts, never localhost or other previews.
+const isLive = /^(www\.)?aidesignworkflows\.com$/.test(location.hostname);
 const channel = visitChannel();
 
 let td = null;
 
-if (APP_ID) {
+if (APP_ID && isLive && !isOptedOut()) {
   let user = null;
   try {
     user = localStorage.getItem('td-user');

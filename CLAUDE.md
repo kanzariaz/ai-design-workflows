@@ -71,6 +71,9 @@ the "Claude skills" marketing; -y: no prompts, one paste and done) and prefetch 
 pageview · copySkill{skill} · shareSkill{skill, method: sheet|link} · notifyClick{skill} · signupSuccess{source, placement: hero|footer} ·
 signupError{kind: invalid|network} · socialClick{platform}. APP_ID is set in
 docs/analytics.js.
+Only the live domain counts (no localhost or previews). Kanza opts a browser out with
+`/?count-me=no` (undo: `?count-me=yes`); the choice is kept in localStorage `td-off`.
+Old skill ids in past data: list-it = batch-it, explore = jam-with-me.
 
 ## Open items
 
