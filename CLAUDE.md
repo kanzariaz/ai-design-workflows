@@ -66,6 +66,9 @@ the "Claude skills" marketing; -y: no prompts, one paste and done) and prefetch 
   doesn't pin it to the top; `scroll-margin-top` as backup), then a pale apricot band
   (`--color-landed`, distinct from the sand hover) holds ~2.5s and fades.
 
+- Short bio links: `/x`, `/linkedin`, `/instagram` open the home page tagged with that source and
+  `utm_medium=bio`. Add more in SHORT_LINKS in the script, then run it with `--links`.
+
 ## Analytics (TelemetryDeck + PostHog, live)
 
 pageview · copySkill{skill} · shareSkill{skill, method: sheet|link} · notifyClick{skill} · signupSuccess{source, placement: hero|footer} ·

@@ -8,6 +8,9 @@
 //   docs/<id>/index.html    – tiny page per skill: names its card for
 //                             iMessage/Slack/LinkedIn/X, then sends people on
 //                             to the main page at that skill's row (/#<id>)
+//   docs/<short>/index.html – short tracked links for bios (see SHORT_LINKS)
+//
+//   node tools/share-cards.mjs --links   writes only the short links, no Chrome needed
 //
 // Re-run whenever a skill is added, renamed or re-described.
 // Needs Google Chrome installed (used headless to draw the cards).
@@ -25,6 +28,14 @@ const DOMAIN = 'aidesignworkflows.com';
 const BRAND = 'AI Design Workflows';
 const TAGLINE = 'Bring your design process into Claude Code through these skills. Make Claude work the way designers work.';
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+
+// Short links for places that show the full URL, like the X bio: /x/ opens the
+// home page tagged as a visit from X's bio.
+const SHORT_LINKS = [
+  { short: 'x', source: 'x', medium: 'bio' },
+  { short: 'linkedin', source: 'linkedin', medium: 'bio' },
+  { short: 'instagram', source: 'instagram', medium: 'bio' },
+];
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const sentenceCase = (s) => s.charAt(0) + s.slice(1).toLowerCase();
@@ -101,6 +112,38 @@ function sharePage(skill) {
 `;
 }
 
+function shortLinkPage({ source, medium }) {
+  const target = `/?utm_source=${source}&utm_medium=${medium}`;
+  const img = `${SITE}/og/home.png`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${BRAND}</title>
+  <meta name="description" content="${esc(TAGLINE)}">
+  <link rel="canonical" href="${SITE}/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="${BRAND}">
+  <meta property="og:title" content="${BRAND}">
+  <meta property="og:description" content="${esc(TAGLINE)}">
+  <meta property="og:image" content="${img}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${BRAND}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${img}">
+  <meta http-equiv="refresh" content="0; url=${esc(target)}">
+  <script>try { if (document.referrer) sessionStorage.setItem('came-from', document.referrer); } catch {} location.replace('${target}');</script>
+</head>
+<body style="background:#f4f1ea">
+  <p><a href="${esc(target)}">${BRAND}</a></p>
+</body>
+</html>
+`;
+}
+
 function render(html, outPng) {
   const tmp = join(tmpdir(), `og-${process.pid}-${Math.random().toString(36).slice(2)}.html`);
   writeFileSync(tmp, html);
@@ -111,6 +154,13 @@ function render(html, outPng) {
   ], { stdio: 'ignore' });
   rmSync(tmp);
 }
+
+for (const link of SHORT_LINKS) {
+  mkdirSync(join(DOCS, link.short), { recursive: true });
+  writeFileSync(join(DOCS, link.short, 'index.html'), shortLinkPage(link));
+  console.log(`${link.short}/index.html`);
+}
+if (process.argv.includes('--links')) process.exit();
 
 const data = JSON.parse(readFileSync(join(DOCS, 'skills.json'), 'utf8'));
 mkdirSync(join(DOCS, 'og'), { recursive: true });
