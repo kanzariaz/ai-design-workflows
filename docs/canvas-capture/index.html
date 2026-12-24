@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://aidesignworkflows.com/og/canvas-capture.png">
   <meta http-equiv="refresh" content="0; url=/#canvas-capture">
-  <script>location.replace('/' + location.search + '#canvas-capture');</script>
+  <script>try { if (document.referrer) sessionStorage.setItem('came-from', document.referrer); } catch {} location.replace('/' + location.search + '#canvas-capture');</script>
 </head>
 <body style="background:#f4f1ea">
   <p><a href="/#canvas-capture">/canvas-capture – AI Design Workflows</a></p>

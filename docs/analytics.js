@@ -1,9 +1,27 @@
-// TelemetryDeck (privacy-first, cookieless). Sends a pageview on load and
-// exposes window.tdSignal for custom signals (used by the Copy Skill buttons).
+// Two tools get the same signals:
+// - TelemetryDeck: simple counts.
+// - PostHog: who came, from where (first and current source), and what each visitor did.
+// Sends a pageview on load and exposes window.tdSignal for custom signals
+// (used by the Copy Skill buttons).
 // Every signal carries `channel`: where this visit came from (see visitChannel).
 import TelemetryDeck from 'https://cdn.jsdelivr.net/npm/@telemetrydeck/sdk/+esm';
 
 const APP_ID = 'D058535D-9CE8-4B56-909C-92C02B4841AE'; // TelemetryDeck App ID
+
+// PostHog stays off until the project key is filled in. The key is public by design.
+const POSTHOG_KEY = '';
+const POSTHOG_HOST = 'https://us.i.posthog.com'; // EU project: https://eu.i.posthog.com
+const POSTHOG_SDK = 'https://cdn.jsdelivr.net/npm/posthog-js@1.467.12/dist/module.js';
+
+// Share links (/mock-it/) redirect here, which hides the site the visitor came from.
+// Those pages save it first; put it back so both tools see the real source.
+try {
+  const cameFrom = sessionStorage.getItem('came-from');
+  if (cameFrom) {
+    sessionStorage.removeItem('came-from');
+    Object.defineProperty(document, 'referrer', { value: cameFrom, configurable: true });
+  }
+} catch {}
 
 // Where the visit came from, in order of trust:
 // 1. a tag on the shared link (?utm_source=linkedin or ?ref=linkedin),
@@ -74,10 +92,11 @@ applyCountMe();
 // Only the live site counts, never localhost or other previews.
 const isLive = /^(www\.)?aidesignworkflows\.com$/.test(location.hostname);
 const channel = visitChannel();
+const counting = isLive && !isOptedOut();
 
 let td = null;
 
-if (APP_ID && isLive && !isOptedOut()) {
+if (APP_ID && counting) {
   let user = null;
   try {
     user = localStorage.getItem('td-user');
@@ -92,6 +111,39 @@ if (APP_ID && isLive && !isOptedOut()) {
   td.signal('pageview', { path: location.pathname, channel });
 }
 
+// Loaded on the side, so a blocked or failed PostHog never affects the page or TelemetryDeck.
+const posthogReady = POSTHOG_KEY && counting ? import(POSTHOG_SDK).then(({ default: posthog }) => {
+  posthog.init(POSTHOG_KEY, {
+    api_host: POSTHOG_HOST,
+    defaults: '2026-08-30',
+    person_profiles: 'always', // keeps each visitor's first source, even without a login
+    persistence: 'localStorage', // no cookies
+    session_recording: { maskAllInputs: true }, // typed emails never reach a recording
+    before_send: (event) => {
+      if (event) {
+        event.properties.channel = channel;
+        event.$set_once = { ...event.$set_once, first_channel: channel };
+      }
+      return event;
+    },
+  });
+  return posthog;
+}).catch(() => null) : null;
+
+// The different skills this browser has copied, so PostHog can list visitors who took several.
+function rememberCopied(skill) {
+  let copied = [];
+  try { copied = JSON.parse(localStorage.getItem('skills-copied')) || []; } catch {}
+  if (!copied.includes(skill)) copied.push(skill);
+  try { localStorage.setItem('skills-copied', JSON.stringify(copied)); } catch {}
+  return { skills_copied: copied, skills_copied_count: copied.length };
+}
+
 window.tdSignal = (type, payload) => {
   if (td) td.signal(type, { ...payload, channel }).catch(() => {});
+  if (posthogReady) {
+    const props = { ...payload };
+    if (type === 'copySkill') props.$set = rememberCopied(payload.skill);
+    posthogReady.then((posthog) => posthog?.capture(type, props));
+  }
 };

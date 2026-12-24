@@ -92,7 +92,7 @@ function sharePage(skill) {
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="${img}">
   <meta http-equiv="refresh" content="0; url=/#${skill.id}">
-  <script>location.replace('/' + location.search + '#${skill.id}');</script>
+  <script>try { if (document.referrer) sessionStorage.setItem('came-from', document.referrer); } catch {} location.replace('/' + location.search + '#${skill.id}');</script>
 </head>
 <body style="background:#f4f1ea">
   <p><a href="/#${skill.id}">${esc(skill.name)} – ${BRAND}</a></p>
