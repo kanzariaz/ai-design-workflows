@@ -66,11 +66,20 @@ the "Claude skills" marketing; -y: no prompts, one paste and done) and prefetch 
   doesn't pin it to the top; `scroll-margin-top` as backup), then a pale apricot band
   (`--color-landed`, distinct from the sand hover) holds ~2.5s and fades.
 
-## Analytics (TelemetryDeck, live)
+## Analytics (TelemetryDeck + PostHog, live)
 
 pageview · copySkill{skill} · shareSkill{skill, method: sheet|link} · notifyClick{skill} · signupSuccess{source, placement: hero|footer} ·
 signupError{kind: invalid|network} · socialClick{platform}. APP_ID is set in
 docs/analytics.js.
+Only the live domain counts (no localhost or previews). Anyone (Kanza too) opts a browser out with
+`/?count-me=no` (undo: `?count-me=yes`); the choice is kept in localStorage `td-off`.
+Old skill ids in past data: list-it = batch-it, explore = jam-with-me.
+
+PostHog gets the same signals plus autocapture. Session recordings are off on purpose (US wiretap
+law risk without consent). `docs/privacy/` describes what is collected: update it with any tracking change. POSTHOG_KEY and POSTHOG_HOST are in
+docs/analytics.js (US project 841806); an empty key turns it off. Free plan, no card. Every event has
+`channel`; every visitor has `first_channel`, `skills_copied` and `skills_copied_count`.
+Share pages save the referrer (`came-from`) before redirecting, so the real source survives.
 
 ## Open items
 

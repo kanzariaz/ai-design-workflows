@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://aidesignworkflows.com/og/mock-it.png">
   <meta http-equiv="refresh" content="0; url=/#mock-it">
-  <script>location.replace('/' + location.search + '#mock-it');</script>
+  <script>try { if (document.referrer) sessionStorage.setItem('came-from', document.referrer); } catch {} location.replace('/' + location.search + '#mock-it');</script>
 </head>
 <body style="background:#f4f1ea">
   <p><a href="/#mock-it">/mock-it – AI Design Workflows</a></p>
