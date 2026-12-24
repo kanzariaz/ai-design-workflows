@@ -640,6 +640,40 @@ a:hover { color: var(--color-ink); }
   color: #8f877a; /* a step lighter than olive — the quietest line on the page */
 }
 
+.footer__legal { margin: 24px 0 0; font: var(--text-body-sans); }
+.footer__legal a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---- Privacy page ---- */
+
+.prose {
+  width: 100%;
+  max-width: 640px;
+  font: var(--text-body);
+  font-variation-settings: var(--display-variation);
+  color: var(--color-olive-deep);
+}
+
+.prose h1 {
+  margin: 28px 0 6px;
+  font: var(--text-title);
+  font-variation-settings: var(--display-variation);
+  color: var(--color-ink);
+}
+
+.prose h2 {
+  margin: 44px 0 10px;
+  font: var(--text-skill-name);
+  font-variation-settings: var(--display-variation);
+  color: var(--color-ink);
+}
+
+.prose p { margin: 0 0 14px; }
+.prose ul { margin: 0 0 14px; padding-left: 22px; }
+.prose li { margin-bottom: 8px; }
+.prose a { color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; }
+.prose a:hover { color: var(--color-olive); }
+.prose__back, .prose__date { font: var(--text-body-sans); }
+
 .socials {
   display: flex;
   align-items: center;

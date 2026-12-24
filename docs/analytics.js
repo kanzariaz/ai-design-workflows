@@ -58,7 +58,7 @@ function visitChannel() {
   return channel;
 }
 
-// Kanza's own clicks stay out of the numbers. Open once per browser:
+// Opt-out, linked from the privacy page. Kanza uses it too, once per browser:
 //   aidesignworkflows.com/?count-me=no   stop counting this browser
 //   aidesignworkflows.com/?count-me=yes  count it again
 // Then the tag leaves the address bar, so a copied link can't opt others out.
@@ -78,8 +78,8 @@ function applyCountMe() {
     window.showToast?.('Not saved', 'This browser is blocking storage, so the setting won’t stick.');
     return;
   }
-  if (choice === 'no') window.showToast?.('Not counting you', 'Visits and clicks in this browser stay out of your stats.');
-  else window.showToast?.('Counting you again', 'Visits and clicks in this browser are back in your stats.');
+  if (choice === 'no') window.showToast?.('Not counting you', 'Visits and clicks in this browser are no longer counted.');
+  else window.showToast?.('Counting you again', 'Visits and clicks in this browser are counted from now on.');
 }
 
 function isOptedOut() {
@@ -120,7 +120,7 @@ const posthogReady = POSTHOG_KEY && counting ? import(POSTHOG_SDK).then(({ defau
     defaults: '2026-08-30',
     person_profiles: 'always', // keeps each visitor's first source, even without a login
     persistence: 'localStorage', // no cookies
-    session_recording: { maskAllInputs: true }, // typed emails never reach a recording
+    disable_session_recording: true, // the privacy page promises no recordings
     before_send: (event) => {
       if (event) {
         event.properties.channel = channel;
