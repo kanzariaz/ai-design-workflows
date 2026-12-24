@@ -66,7 +66,7 @@ the "Claude skills" marketing; -y: no prompts, one paste and done) and prefetch 
   doesn't pin it to the top; `scroll-margin-top` as backup), then a pale apricot band
   (`--color-landed`, distinct from the sand hover) holds ~2.5s and fades.
 
-## Analytics (TelemetryDeck live, PostHog once its key is set)
+## Analytics (TelemetryDeck + PostHog, live)
 
 pageview · copySkill{skill} · shareSkill{skill, method: sheet|link} · notifyClick{skill} · signupSuccess{source, placement: hero|footer} ·
 signupError{kind: invalid|network} · socialClick{platform}. APP_ID is set in
@@ -76,7 +76,7 @@ Only the live domain counts (no localhost or previews). Kanza opts a browser out
 Old skill ids in past data: list-it = batch-it, explore = jam-with-me.
 
 PostHog gets the same signals plus autocapture and replays. POSTHOG_KEY and POSTHOG_HOST are in
-docs/analytics.js; an empty key keeps it off. Free plan, no card, one project. Every event has
+docs/analytics.js (US project 841806); an empty key turns it off. Free plan, no card. Every event has
 `channel`; every visitor has `first_channel`, `skills_copied` and `skills_copied_count`.
 Share pages save the referrer (`came-from`) before redirecting, so the real source survives.
 

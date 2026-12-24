@@ -4,12 +4,11 @@
 // Sends a pageview on load and exposes window.tdSignal for custom signals
 // (used by the Copy Skill buttons).
 // Every signal carries `channel`: where this visit came from (see visitChannel).
-import TelemetryDeck from 'https://cdn.jsdelivr.net/npm/@telemetrydeck/sdk/+esm';
-
 const APP_ID = 'D058535D-9CE8-4B56-909C-92C02B4841AE'; // TelemetryDeck App ID
+const TELEMETRYDECK_SDK = 'https://cdn.jsdelivr.net/npm/@telemetrydeck/sdk/+esm';
 
-// PostHog stays off until the project key is filled in. The key is public by design.
-const POSTHOG_KEY = '';
+// PostHog project key, public by design. Empty turns PostHog off.
+const POSTHOG_KEY = 'phc_yfDZLRByEPXCKyBXCbAeUgkQSYMP6cVesuoUdJNVkJk3';
 const POSTHOG_HOST = 'https://us.i.posthog.com'; // EU project: https://eu.i.posthog.com
 const POSTHOG_SDK = 'https://cdn.jsdelivr.net/npm/posthog-js@1.467.12/dist/module.js';
 
@@ -94,9 +93,7 @@ const isLive = /^(www\.)?aidesignworkflows\.com$/.test(location.hostname);
 const channel = visitChannel();
 const counting = isLive && !isOptedOut();
 
-let td = null;
-
-if (APP_ID && counting) {
+function telemetryDeckUser() {
   let user = null;
   try {
     user = localStorage.getItem('td-user');
@@ -107,11 +104,16 @@ if (APP_ID && counting) {
   } catch {
     user = crypto.randomUUID();
   }
-  td = new TelemetryDeck({ appID: APP_ID, clientUser: user });
-  td.signal('pageview', { path: location.pathname, channel });
+  return user;
 }
 
-// Loaded on the side, so a blocked or failed PostHog never affects the page or TelemetryDeck.
+// Each tool loads on its own, so if one is blocked the other and the page still work.
+const telemetryDeckReady = APP_ID && counting ? import(TELEMETRYDECK_SDK).then(({ default: TelemetryDeck }) => {
+  const td = new TelemetryDeck({ appID: APP_ID, clientUser: telemetryDeckUser() });
+  td.signal('pageview', { path: location.pathname, channel }).catch(() => {});
+  return td;
+}).catch(() => null) : null;
+
 const posthogReady = POSTHOG_KEY && counting ? import(POSTHOG_SDK).then(({ default: posthog }) => {
   posthog.init(POSTHOG_KEY, {
     api_host: POSTHOG_HOST,
@@ -140,7 +142,7 @@ function rememberCopied(skill) {
 }
 
 window.tdSignal = (type, payload) => {
-  if (td) td.signal(type, { ...payload, channel }).catch(() => {});
+  telemetryDeckReady?.then((td) => td?.signal(type, { ...payload, channel })).catch(() => {});
   if (posthogReady) {
     const props = { ...payload };
     if (type === 'copySkill') props.$set = rememberCopied(payload.skill);
